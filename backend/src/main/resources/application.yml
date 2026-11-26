@@ -1,0 +1,20 @@
+spring:
+  application:
+    name: patients-api
+
+  # Valeurs par défaut pour ton poste ; Docker les remplacera par des variables d'environnement
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/patients}
+    username: ${DB_USER:patients}
+    password: ${DB_PASSWORD:patients}
+
+  jpa:
+    hibernate:
+      ddl-auto: validate  # Hibernate VÉRIFIE le schéma ; c'est Flyway qui le crée
+    open-in-view: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
