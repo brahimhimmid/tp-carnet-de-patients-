@@ -7,7 +7,7 @@ import java.util.UUID;
 
 public final class Patient {
     /** 10 chiffres commençant par 05, 06 ou 07. */
-    private static final String TELEPHONE_MAROC = "0[6-7]\\d{8}";
+    private static final String TELEPHONE_MAROC = "0[5-7]\\d{8}";
     private final UUID id;
     private final String nom;
     private final String prenom;
@@ -31,20 +31,18 @@ public final class Patient {
         }
         // TODO 3 : retirer du téléphone les espaces, points et tirets, puis vérifier qu'il respecte TELEPHONE_MAROC,
         //          sinon → "Le téléphone doit contenir 10 chiffres et commencer par 05, 06 ou 07."
-        if(!telephone.replaceAll("[\\s.-]","").matches(TELEPHONE_MAROC)){
+        String telephoneNettoye = telephone == null ? "" : telephone.replaceAll("[\\s.-]", "");
+        if (!telephoneNettoye.matches(TELEPHONE_MAROC)) {
             throw new PatientInvalideException("Le téléphone doit contenir 10 chiffres et commencer par 05, 06 ou 07.");
-        };
-
+        }
         // TODO 4 : date de naissance null ou après « aujourdhui »
         //          → "La date de naissance ne peut pas être dans le futur."
-
-        if (dateNaissance == null || dateNaissance.isAfter(aujourdhui)){
-            throw new PatientInvalideException("La date de naissance ne peut pas être dans le futur");
+        if (dateNaissance == null || dateNaissance.isAfter(aujourdhui)) {
+            throw new PatientInvalideException("La date de naissance ne peut pas être dans le futur.");
         }
         // TODO 5 : créer le patient avec un nouvel identifiant (UUID.randomUUID()),
         //          le nom sans espaces autour et EN MAJUSCULES, le prénom sans espaces autour, le téléphone nettoyé
-
-        return new Patient(UUID.randomUUID(),nom.trim().toUpperCase(),prenom.trim(),telephone.replaceAll("[\s.-]","").trim(),dateNaissance);
+        return new Patient(UUID.randomUUID(), nom.trim().toUpperCase(), prenom.trim(), telephoneNettoye, dateNaissance);
     }
     /** Reconstitution d'un patient DÉJÀ enregistré (lu depuis la base) : pas de nouvelle validation. */
     public static Patient reconstituer(UUID id, String nom, String prenom, String telephone, LocalDate dateNaissance) {

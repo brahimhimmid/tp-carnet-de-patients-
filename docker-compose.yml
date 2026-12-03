@@ -1,0 +1,36 @@
+services:
+  db:
+    image: postgres:17.5
+    environment:
+      POSTGRES_DB: patients
+      POSTGRES_USER: patients
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-patients}   # valeur du fichier .env, sinon « patients »
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:                                     # « prête » seulement quand PostgreSQL accepte les connexions
+      test: ["CMD-SHELL", "pg_isready -U patients -d patients"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  backend:
+    build: ./backend
+    environment:
+      # TODO 1 : DB_URL vers le service « db » (attention : le port INTERNE de PostgreSQL, 5432)
+      DB_URL: jdbc:postgresql://db:5432/patients
+      # TODO 2 : DB_USER et DB_PASSWORD (le mot de passe avec la même syntaxe ${...} que pour db)
+      DB_USER: patients
+      DB_PASSWORD: ${DB_PASSWORD:-patients}
+    depends_on:
+      db:
+        condition: service_healthy                   # attend que la base soit prête, pas seulement démarrée
+    ports:
+      - "8080:8080"                                  # pratique pour tester l'API avec curl
+  frontend:
+    build: ./frontend
+    depends_on:
+      - backend
+    # TODO 3 : publier le port 80 du conteneur sur le port 8090 de ta machine
+    ports:
+      - "8090:80"
+volumes:
+  db-data:
